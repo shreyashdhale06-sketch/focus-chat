@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Focus Chat</title>
+
+  <style>
+    body {
+      font-family: Arial;
+      background: #ece5dd;
+      margin: 0;
+    }
+
+    .container {
+      width: 400px;
+      margin: auto;
+      background: white;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    h2 {
+      background: #075e54;
+      color: white;
+      padding: 15px;
+      margin: 0;
+    }
+
+    #messages {
+      flex: 1;
+      list-style: none;
+      padding: 10px;
+      overflow-y: auto;
+    }
+
+    #messages li {
+      background: #dcf8c6;
+      margin: 5px;
+      padding: 8px;
+      border-radius: 5px;
+    }
+
+    .input-box {
+      display: flex;
+      padding: 10px;
+      background: #f0f0f0;
+    }
+
+    input, select {
+      margin: 5px;
+      padding: 8px;
+    }
+
+    button {
+      background: #075e54;
+      color: white;
+      border: none;
+      padding: 10px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>Focus Chat 💬</h2>
+
+<input id="user" placeholder="Your name">
+<select id="status">
+  <option>Studying</option>
+  <option>Break</option>
+</select>
+
+<ul id="messages"></ul>
+
+<div class="input-box">
+  <input id="message" placeholder="Type message">
+  <button onclick="sendMessage()">Send</button>
+</div>
+
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+
+<script>
+  const socket = io();
+
+  function sendMessage() {
+    const msg = {
+      user: document.getElementById("user").value,
+      text: document.getElementById("message").value,
+      status: document.getElementById("status").value,
+      time: new Date().toLocaleTimeString()
+    };
+
+    socket.emit("chat message", msg);
+    document.getElementById("message").value = "";
+  }
+
+  socket.on("chat message", (msg) => {
+    const li = document.createElement("li");
+    li.textContent = `${msg.user} (${msg.status}) : ${msg.text} [${msg.time}]`;
+    document.getElementById("messages").appendChild(li);
+  });
+
+  socket.on("load messages", (msgs) => {
+    msgs.forEach((msg) => {
+      const li = document.createElement("li");
+      li.textContent = `${msg.user} (${msg.status}) : ${msg.text} [${msg.time}]`;
+      document.getElementById("messages").appendChild(li);
+    });
+  });
+</script>
+
+</body>
+</html>
